@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: thinktogether
+    runtime: python
+    plan: starter
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn thinktogether.wsgi:application --bind 0.0.0.0:$PORT --workers 3"
+    envVars:
+      - key: DEBUG
+        value: "false"
+      - key: USE_HTTPS_PROXY
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: "thinktogether.onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://thinktogether.onrender.com"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: thinktogether-db
+          property: connectionString
+
+databases:
+  - name: thinktogether-db
+    plan: basic-256mb
