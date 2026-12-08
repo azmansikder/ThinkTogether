@@ -1,0 +1,16 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#25433f">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2325433f'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%23ffffff'>T</text></svg>">
+  <title>Access denied - ThinkTogether</title>
+  {% include "base/theme_bootstrap.html" %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="error-page">
+  <main><span>403</span><h1>This page is not available to your account.</h1><p>Use your workspace navigation to continue.</p><a class="btn btn-primary" href="{% url 'home' %}">Back to home</a></main>
+</body>
+</html>

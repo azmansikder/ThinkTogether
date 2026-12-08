@@ -1,0 +1,48 @@
+<script>
+  (() => {
+    const layout = document.querySelector('.layout');
+    const toggle = document.querySelector('.sidebar-toggle');
+    if (layout && toggle) {
+      const mobileNav = window.matchMedia('(max-width: 768px)');
+      const icon = toggle.querySelector('use');
+      const closeMenu = () => {
+        layout.classList.remove('sidebar-open');
+        syncNavigation();
+      };
+      const syncNavigation = () => {
+        if (mobileNav.matches) {
+          layout.classList.remove('sidebar-collapsed');
+          const open = layout.classList.contains('sidebar-open');
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+          toggle.setAttribute('title', open ? 'Close navigation' : 'Open navigation');
+          icon.setAttribute('href', '#icon-menu');
+        } else {
+          layout.classList.remove('sidebar-open');
+          const collapsed = layout.classList.contains('sidebar-collapsed');
+          toggle.setAttribute('aria-expanded', String(!collapsed));
+          toggle.setAttribute('aria-label', collapsed ? 'Expand navigation' : 'Collapse navigation');
+          toggle.setAttribute('title', collapsed ? 'Expand navigation' : 'Collapse navigation');
+          icon.setAttribute('href', collapsed ? '#icon-sidebar-expand' : '#icon-sidebar-collapse');
+        }
+      };
+      toggle.addEventListener('click', () => {
+        if (mobileNav.matches) {
+          layout.classList.toggle('sidebar-open');
+        } else {
+          layout.classList.toggle('sidebar-collapsed');
+        }
+        syncNavigation();
+      });
+      layout.addEventListener('click', event => {
+        if (event.target === layout) closeMenu();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeMenu();
+      });
+      window.addEventListener('resize', syncNavigation);
+      syncNavigation();
+    }
+    document.querySelectorAll('[data-dismiss-alert]').forEach(button => button.addEventListener('click', () => button.closest('.alert')?.remove()));
+  })();
+</script>

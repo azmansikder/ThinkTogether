@@ -1,0 +1,50 @@
+{% extends base_template %}
+{% block title %}Notifications - Think Together{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+<section class="notifications-page">
+  <div class="page-header">
+    <div>
+      <h2>Notifications</h2>
+      <p>Updates about messages and collaboration activity.</p>
+    </div>
+    {% if unread_notifications_count %}
+    <form method="POST" action="{% url 'accounts:mark_all_notifications_read' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="btn btn-secondary">Mark all as read</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <nav class="notification-filters" aria-label="Notification status filter">
+    <a href="?status=all" {% if status_filter == 'all' %}aria-current="page"{% endif %}>All</a>
+    <a href="?status=unread" {% if status_filter == 'unread' %}aria-current="page"{% endif %}>Unread</a>
+    <a href="?status=read" {% if status_filter == 'read' %}aria-current="page"{% endif %}>Read</a>
+  </nav>
+
+  <div class="notification-list">
+    {% for notification in notifications_list %}
+    <form method="POST" action="{% url 'accounts:open_notification' notification.pk %}" class="notification-list-form">
+      {% csrf_token %}
+      <button type="submit" class="notification-list-item {% if not notification.is_read %}unread{% endif %}">
+        <span class="notification-avatar">{% if notification.sender %}{{ notification.sender.first_name|default:notification.sender.email|first|upper }}{% else %}T{% endif %}</span>
+        <span class="notification-entry-copy">
+          <strong>{{ notification.title }}</strong>
+          <span>{{ notification.message }}</span>
+          <time>{{ notification.created_at|timesince }} ago</time>
+        </span>
+        {% if not notification.is_read %}<span class="unread-dot" aria-label="Unread"></span>{% endif %}
+      </button>
+    </form>
+    {% empty %}
+    <div class="notification-empty-state">
+      <svg class="inline-icon" aria-hidden="true"><use href="#icon-bell"></use></svg>
+      <h3>No notifications here</h3>
+      <p>{% if status_filter == 'unread' %}You're all caught up.{% else %}New messages and collaboration updates will appear here.{% endif %}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

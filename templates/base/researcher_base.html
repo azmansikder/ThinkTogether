@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#25433f">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2325433f'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%23ffffff'>T</text></svg>">
+  <title>{% block title %}Think Together{% endblock %}</title>
+  {% include "base/theme_bootstrap.html" %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% include "base/icons.html" %}
+<div class="layout">
+  <aside class="sidebar" id="panelSidebar">
+    <div class="sidebar-brand">
+      <h2>Think Together</h2>
+      <span>Researcher Panel</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{% url 'researchpanel:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-home"></use></svg> Dashboard Home
+      </a>
+      <a href="{% url 'researchpanel:my_research' %}" {% if request.resolver_match.url_name == 'my_research' or request.resolver_match.url_name == 'edit_research' or request.resolver_match.url_name == 'delete_research' %}class="active"{% endif %}>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-research"></use></svg> My Research
+      </a>
+      <a href="{% url 'researchpanel:create_research' %}" {% if request.resolver_match.url_name == 'create_research' %}class="active"{% endif %}>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-plus"></use></svg> Post Research
+      </a>
+      <a href="{% url 'researchpanel:search_research' %}" {% if request.resolver_match.url_name == 'search_research' %}class="active"{% endif %}>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-search"></use></svg> Browse Research
+      </a>
+      <a href="{% url 'researchpanel:collaborations' %}" {% if request.resolver_match.url_name == 'collaborations' %}class="active"{% endif %}>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-users"></use></svg> Collaborations
+        {% if pending_collabs %}<span class="badge-dot">{{ pending_collabs }}</span>{% endif %}
+      </a>
+      <a href="{% url 'researchpanel:messages' %}" {% if request.resolver_match.url_name == 'messages' %}class="active"{% endif %}>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-message"></use></svg> Messages
+        {% if unread_messages_count %}<span class="badge-dot">{{ unread_messages_count }}</span>{% endif %}
+      </a>
+      <a href="{% url 'accounts:notifications' %}" {% if request.resolver_match.url_name == 'notifications' %}class="active"{% endif %}>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-bell"></use></svg> Notifications
+      </a>
+      <a href="{% url 'accounts:profile' %}" {% if request.resolver_match.url_name == 'profile' %}class="active"{% endif %}>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-user"></use></svg> Profile
+      </a>
+      <a href="{% url 'studentpanel:plans_billing' %}" {% if request.resolver_match.url_name == 'plans_billing' or request.resolver_match.url_name == 'billing_checkout' %}class="active"{% endif %}>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-card"></use></svg> Plans &amp; Billing
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <form method="POST" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit"><svg class="nav-icon" aria-hidden="true"><use href="#icon-logout"></use></svg> Logout</button></form>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button type="button" class="sidebar-toggle" aria-label="Collapse navigation" title="Collapse navigation" aria-controls="panelSidebar" aria-expanded="true"><svg class="nav-icon" aria-hidden="true"><use href="#icon-sidebar-collapse"></use></svg></button>
+      <h3>{% block page_title %}Dashboard{% endblock %}</h3>
+      <div class="topbar-user">
+        <div class="avatar">{{ request.user.first_name|first|upper }}</div>
+        <span>{{ request.user.get_full_name|default:request.user.email }}</span>
+        <span class="badge badge-info">Researcher</span>
+        {% include "base/theme_toggle.html" %}
+        {% include "base/notification_bell.html" %}
+      </div>
+    </div>
+    <div class="page-content">
+      {% include "base/flash_messages.html" %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% include "base/mobile_nav_script.html" %}
+</body>
+</html>

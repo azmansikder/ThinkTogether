@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ThinkTogether connects students with academic researchers to discover published studies, collaborate on projects, and build research together.">
+  <meta property="og:title" content="ThinkTogether | Research, Shared">
+  <meta property="og:description" content="Where academic research meets collaboration. Connect students with researchers and turn great questions into published work.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#25433f">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2325433f'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%23ffffff'>T</text></svg>">
+  <title>ThinkTogether | Research, Shared</title>
+  {% include "base/theme_bootstrap.html" %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="landing-page">
+{% include "base/icons.html" %}
+<header class="landing-nav">
+  <a class="landing-brand" href="{% url 'home' %}"><span class="brand-mark">T</span> ThinkTogether</a>
+  <nav aria-label="Main navigation">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#explore">Explore Research</a>
+  </nav>
+  <div class="landing-actions">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">
+      <span data-theme-icon aria-hidden="true">☾</span><span data-theme-label>Dark mode</span>
+    </button>
+    {% if request.user.is_authenticated %}
+      {% include "base/notification_bell.html" %}
+      <a class="landing-login" href="{% if request.user.role == 'researcher' %}{% url 'researchpanel:dashboard' %}{% else %}{% url 'studentpanel:dashboard' %}{% endif %}">Go to Dashboard</a>
+      <form method="POST" action="{% url 'accounts:logout' %}" class="landing-logout">{% csrf_token %}<button type="submit">Log out</button></form>
+    {% else %}
+      <a class="landing-login" href="{% url 'accounts:login' %}">Log in</a>
+      <a class="landing-cta" href="{% url 'accounts:signup' %}">Get started</a>
+    {% endif %}
+  </div>
+</header>
+
+<main>
+  <section class="landing-hero">
+    <div class="landing-hero-copy">
+      <p class="landing-eyebrow"><span></span> A shared space for discovery</p>
+      <h1>Where academic research meets collaboration.</h1>
+      <p class="landing-lede">ThinkTogether connects students with researchers, turning good questions into meaningful work.</p>
+      <div class="landing-hero-actions">
+        {% if request.user.is_authenticated %}
+          <a class="landing-cta" href="{% if request.user.role == 'researcher' %}{% url 'researchpanel:dashboard' %}{% else %}{% url 'studentpanel:dashboard' %}{% endif %}">Go to your workspace <span aria-hidden="true">→</span></a>
+        {% else %}
+          <a class="landing-cta" href="{% url 'accounts:signup' %}?role=student">Join as a student <span aria-hidden="true">→</span></a>
+          <a class="landing-secondary" href="#explore">Browse research</a>
+        {% endif %}
+      </div>
+      <p class="landing-note">For curious students. For generous researchers. For work worth sharing.</p>
+    </div>
+    <div class="landing-preview" aria-label="ThinkTogether research activity">
+      <div class="preview-topline"><span>COMMUNITY SNAPSHOT</span><span class="preview-live"><i></i> LIVE</span></div>
+      <h2>Ideas move further together.</h2>
+      <p class="preview-caption">A growing network of people working across disciplines.</p>
+      <div class="preview-stats">
+        <div><strong>{{ researcher_count }}</strong><span>researchers</span></div>
+        <div><strong>{{ published_count }}</strong><span>published studies</span></div>
+        <div><strong>{{ active_project_count }}</strong><span>active projects</span></div>
+      </div>
+      <div class="preview-activity"><span class="activity-bar bar-one"></span><span class="activity-bar bar-two"></span><span class="activity-bar bar-three"></span><span class="activity-bar bar-four"></span><span class="activity-bar bar-five"></span><span class="activity-bar bar-six"></span><span class="activity-bar bar-seven"></span></div>
+      <div class="preview-foot"><span>Research gets better in good company.</span><span aria-hidden="true">↗</span></div>
+    </div>
+  </section>
+
+  <section id="features" class="landing-section features-section">
+    <div class="section-heading"><p class="landing-eyebrow">A better way to work</p><h2>From first question to shared outcome.</h2></div>
+    <div class="feature-grid">
+      <article><span class="feature-index">01</span><h3>Academic profiles</h3><p>Find people by their background, interests, and research focus.</p></article>
+      <article><span class="feature-index">02</span><h3>Research management</h3><p>Publish work, organize projects, and keep progress in one place.</p></article>
+      <article><span class="feature-index">03</span><h3>Collaboration requests</h3><p>Turn shared interests into clear, actionable requests.</p></article>
+      <article><span class="feature-index">04</span><h3>Direct conversations</h3><p>Discuss questions and next steps in a focused inbox.</p></article>
+      <article><span class="feature-index">05</span><h3>Saved discoveries</h3><p>Keep useful research close while your ideas take shape.</p></article>
+      <article><span class="feature-index">06</span><h3>Timely updates</h3><p>Stay informed when a message or collaboration needs your attention.</p></article>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="landing-section workflow-section">
+    <div class="section-heading"><p class="landing-eyebrow">One community, two perspectives</p><h2>Start with what you want to explore.</h2></div>
+    <div class="workflow-columns">
+      <article><span class="workflow-role">STUDENTS</span><ol><li><b>01</b><span>Explore published research and find a researcher.</span></li><li><b>02</b><span>Share your interests through a collaboration request.</span></li><li><b>03</b><span>Build your project together and keep the conversation moving.</span></li></ol><a href="{% url 'accounts:signup' %}?role=student">Create a student account <span aria-hidden="true">→</span></a></article>
+      <article><span class="workflow-role researcher-role">RESEARCHERS</span><ol><li><b>01</b><span>Build your profile and share published work.</span></li><li><b>02</b><span>Review thoughtful requests from interested students.</span></li><li><b>03</b><span>Connect, mentor, and develop the next research question.</span></li></ol><a href="{% url 'accounts:signup' %}?role=researcher">Create a researcher account <span aria-hidden="true">→</span></a></article>
+    </div>
+  </section>
+
+  <section id="explore" class="landing-section research-section">
+    <div class="section-heading research-heading"><div><p class="landing-eyebrow">Open questions, shared openly</p><h2>Recently published research</h2></div><a href="{% url 'accounts:public_research' %}">Explore all research <span aria-hidden="true">→</span></a></div>
+    {% if latest_research %}
+    <div class="latest-research-list">
+      {% for post in latest_research %}
+      <article><span class="research-field">{{ post.field }}</span><div><h3><a href="{% url 'public_research_detail' post.pk %}">{{ post.title }}</a></h3><p>{{ post.abstract|truncatewords:24 }}</p></div><span class="research-author">{{ post.researcher.get_full_name|default:post.researcher.email }}</span></article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="research-fallback"><span>01</span><p>New work is taking shape. Published research will appear here as it is shared.</p></div>
+    {% endif %}
+  </section>
+</main>
+
+<footer class="landing-footer">
+  <a class="landing-brand" href="{% url 'home' %}"><span class="brand-mark">T</span> ThinkTogether</a>
+  <p>Good research grows through shared effort.</p>
+  <div><a href="{% url 'accounts:login' %}">Log in</a><a href="{% url 'accounts:signup' %}">Join the community</a></div>
+  <small>© {% now "Y" %} ThinkTogether</small>
+</footer>
+</body>
+</html>

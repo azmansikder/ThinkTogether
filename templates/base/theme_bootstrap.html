@@ -1,0 +1,31 @@
+<script>
+  (() => {
+    let theme = 'light';
+    try {
+      theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+    } catch (error) {
+      theme = 'light';
+    }
+    document.documentElement.dataset.theme = theme;
+    document.addEventListener('DOMContentLoaded', () => {
+      const updateButtons = () => document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+        const dark = document.documentElement.dataset.theme === 'dark';
+        button.setAttribute('aria-pressed', String(dark));
+        button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+        button.querySelector('[data-theme-label]').textContent = dark ? 'Light mode' : 'Dark mode';
+        button.querySelector('[data-theme-icon]').textContent = dark ? '☀' : '☾';
+      });
+      updateButtons();
+      document.querySelectorAll('[data-theme-toggle]').forEach(button => button.addEventListener('click', () => {
+        const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        try {
+          localStorage.setItem('theme', theme);
+        } catch (error) {
+          return;
+        }
+        updateButtons();
+      }));
+    });
+  })();
+</script>

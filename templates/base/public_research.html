@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#25433f">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2325433f'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%23ffffff'>T</text></svg>">
+  <title>Explore Research - ThinkTogether</title>
+  {% include "base/theme_bootstrap.html" %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="landing-page public-research-page">
+<header class="landing-nav">
+  <a class="landing-brand" href="{% url 'home' %}"><span class="brand-mark">T</span> ThinkTogether</a>
+  <nav aria-label="Main navigation"><a href="{% url 'home' %}#features">Features</a><a href="{% url 'home' %}#how-it-works">How It Works</a></nav>
+  <div class="landing-actions">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false"><span data-theme-icon aria-hidden="true">☾</span><span data-theme-label>Dark mode</span></button>
+    <a class="landing-login" href="{% url 'accounts:login' %}">Log in</a>
+    <a class="landing-cta" href="{% url 'accounts:signup' %}">Get started</a>
+  </div>
+</header>
+<main class="public-research-content">
+  <div class="section-heading"><p class="landing-eyebrow">Explore the community's work</p><h1>Published research</h1></div>
+  <form method="GET" class="public-research-search">
+    <label class="visually-hidden" for="researchQuery">Search published research</label>
+    <input id="researchQuery" type="search" name="q" value="{{ query }}" placeholder="Search title, abstract, field, or tags">
+    <button type="submit" class="landing-cta">Search</button>
+  </form>
+  {% if results %}
+  <div class="public-research-list">
+    {% for post in results %}
+    <article><span class="research-field">{{ post.field }}</span><div><h2><a href="{% url 'public_research_detail' post.pk %}">{{ post.title }}</a></h2><p>{{ post.abstract|truncatewords:30 }}</p></div><span class="research-author">{{ post.researcher.get_full_name|default:post.researcher.email }}</span></article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="research-fallback"><span>—</span><p>{% if query %}No published studies matched this search.{% else %}No research has been published yet.{% endif %}</p></div>
+  {% endif %}
+</main>
+<footer class="landing-footer"><a class="landing-brand" href="{% url 'home' %}"><span class="brand-mark">T</span> ThinkTogether</a><p>Good research grows through shared effort.</p><a href="{% url 'accounts:signup' %}">Join the community →</a></footer>
+</body>
+</html>

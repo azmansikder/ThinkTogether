@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{{ post.abstract|truncatewords:25 }}">
+  <meta name="theme-color" content="#25433f">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2325433f'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%23ffffff'>T</text></svg>">
+  <title>{{ post.title }} - ThinkTogether</title>
+  {% include "base/theme_bootstrap.html" %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="research-detail-page">
+{% include "base/icons.html" %}
+<div class="research-detail-container">
+  <div class="research-detail-tools">
+    {% include "base/theme_toggle.html" %}
+    {% if request.user.is_authenticated %}{% include "base/notification_bell.html" %}{% endif %}
+  </div>
+  <a href="javascript:history.back()" class="btn btn-secondary btn-sm" style="margin-bottom:16px;">← Back</a>
+
+  <div class="card">
+    <div class="card-body">
+      <div style="margin-bottom:12px;">
+        <span class="badge badge-info">{{ post.field }}</span>
+        <span class="research-detail-meta">{{ post.views_count }} views · {{ post.created_at|date:"F d, Y" }}</span>
+      </div>
+      <h1 class="research-detail-title">{{ post.title }}</h1>
+      <p class="research-detail-author">
+        By <strong>{{ post.researcher.get_full_name|default:post.researcher.email }}</strong>
+      </p>
+
+      <div class="research-detail-abstract">
+        <strong>Abstract</strong>
+        <p>{{ post.abstract }}</p>
+      </div>
+
+      <div class="research-detail-body">{{ post.content }}</div>
+
+      {% if post.tag_list %}
+      <div class="research-detail-tags">
+        {% for tag in post.tag_list %}
+        <span class="research-tag-pill">#{{ tag }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if post.attachment %}
+      <div style="margin-top:20px;">
+        <a href="{{ post.attachment.url }}" class="btn btn-secondary btn-sm" download><svg class="inline-icon" aria-hidden="true"><use href="#icon-paperclip"></use></svg>Download Attachment</a>
+      </div>
+      {% endif %}
+
+      {% if request.user.is_authenticated and request.user.role == 'student' %}
+      <div class="research-detail-divider">
+        {% if collaboration_status %}
+        <div class="alert alert-info">Your collaboration request is <strong>{{ collaboration_status|title }}</strong>.</div>
+        {% else %}
+        <h4 style="margin-bottom:10px;"><svg class="inline-icon" aria-hidden="true"><use href="#icon-users"></use></svg>Request Collaboration</h4>
+        <form method="POST" action="{% url 'studentpanel:request_research_collaboration' post.pk %}">
+          {% csrf_token %}
+          <div class="form-group">
+            <textarea name="message" class="form-control" rows="3" placeholder="Briefly describe your interest and skills..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Send Collaboration Request</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

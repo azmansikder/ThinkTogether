@@ -1,0 +1,39 @@
+{% extends "base/student_base.html" %}
+{% block title %}{% if edit %}Edit{% else %}Create{% endif %} Project - Think Together{% endblock %}
+{% block page_title %}{% if edit %}Edit Project{% else %}Create Project{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2><svg class="inline-icon" aria-hidden="true"><use href="{% if edit %}#icon-edit{% else %}#icon-plus{% endif %}"></use></svg>{% if edit %}Edit Project{% else %}Create New Project{% endif %}</h2>
+  <a href="{% url 'studentpanel:my_projects' %}" class="btn btn-secondary"><svg class="inline-icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>Back</a>
+</div>
+
+<div class="form-card">
+  <form method="POST">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="{{ form.title.id_for_label }}">Project Title</label>
+      {{ form.title }}
+      {% if form.title.errors %}<small style="color:var(--danger);">{{ form.title.errors|join:", " }}</small>{% endif %}
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.field.id_for_label }}">Field / Domain</label>
+        {{ form.field }}
+        {% if form.field.errors %}<small class="field-error">{{ form.field.errors|join:", " }}</small>{% endif %}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.status.id_for_label }}">Status</label>
+        {{ form.status }}
+        {% if form.status.errors %}<small class="field-error">{{ form.status.errors|join:", " }}</small>{% endif %}
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="{{ form.description.id_for_label }}">Description</label>
+      {{ form.description }}
+      {% if form.description.errors %}<small class="field-error">{{ form.description.errors|join:", " }}</small>{% endif %}
+    </div>
+    <button type="submit" class="btn btn-primary">{% if edit %}Update Project{% else %}Create Project{% endif %}</button>
+  </form>
+</div>
+{% endblock %}

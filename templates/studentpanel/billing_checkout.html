@@ -1,0 +1,59 @@
+{% extends base_template %}
+{% load static %}
+{% block title %}Secure Checkout - Think Together{% endblock %}
+{% block body_class %}plans-standalone{% endblock %}
+{% block page_title %}Secure Checkout{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/plans_billing.css' %}?v=7">{% endblock %}
+
+{% block content %}
+<div class="plans-page billing-checkout-page">
+  <a class="plans-back" href="{% url 'studentpanel:plans_billing' %}">
+    <svg aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+    Back to plans
+  </a>
+  <section class="plans-hero checkout-hero">
+    <div class="plans-hero-copy">
+      <span class="plans-eyebrow"><svg aria-hidden="true"><use href="#icon-card"></use></svg> Secure payment</span>
+      <h1>Upgrade to {{ plan.name }}.</h1>
+      <p>You will pay ৳{{ plan.price_bdt|floatformat:2 }} for 30 days of Pro access. Renew manually whenever you choose.</p>
+    </div>
+    <div class="current-plan">
+      <span class="plan-icon"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+      <span><small>Due today</small><strong>৳{{ plan.price_bdt|floatformat:2 }}</strong><small>BDT · one month</small></span>
+    </div>
+  </section>
+
+  <section class="checkout-panel">
+    <div class="plans-section-heading">
+      <h2>Billing contact</h2>
+      <p>SSLCommerz needs these details to process your payment.</p>
+    </div>
+    {% if payment_problems %}
+    <div class="checkout-error">
+      <strong>Payment options are unavailable until this is fixed:</strong>
+      <ul>{% for problem in payment_problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% if sandbox %}
+    <p class="checkout-security-note">Test mode: SSLCommerz sandbox is active. No real money is charged.</p>
+    {% endif %}
+    {% if form.non_field_errors %}
+    <div class="checkout-error">{{ form.non_field_errors|join:", " }}</div>
+    {% endif %}
+    <form method="post" class="checkout-form">
+      {% csrf_token %}
+      <div class="checkout-form-grid">
+        {% for field in form %}
+        <div class="inquiry-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<small class="form-error">{{ field.errors|join:", " }}</small>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <button class="plan-button" type="submit"{% if payment_problems %} disabled{% endif %}>Continue to SSLCommerz <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="checkout-security-note">Your payment is processed on SSLCommerz’s hosted checkout. ThinkTogether never collects or stores card details.</p>
+  </section>
+</div>
+{% endblock %}

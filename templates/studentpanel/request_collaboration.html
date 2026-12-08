@@ -1,0 +1,21 @@
+{% extends "base/student_base.html" %}
+{% block content %}
+<div class="form-card" style="max-width:600px;">
+  <h2>Request Collaboration</h2>
+  <p style="color:var(--text-muted); margin-bottom:20px;">Send your idea to <strong>{{ researcher.get_full_name }}</strong></p>
+  <form method="POST">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="{{ form.topic.id_for_label }}">Proposed Topic / Idea</label>
+      {{ form.topic }}
+      {% if form.topic.errors %}<small class="field-error">{{ form.topic.errors|join:", " }}</small>{% endif %}
+    </div>
+    <div class="form-group">
+      <label for="{{ form.message.id_for_label }}">Message (Your skills &amp; plan)</label>
+      {{ form.message }}
+      {% if form.message.errors %}<small class="field-error">{{ form.message.errors|join:", " }}</small>{% endif %}
+    </div>
+    <button type="submit" class="btn btn-primary">Submit Request</button>
+  </form>
+</div>
+{% endblock %}

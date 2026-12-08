@@ -1,0 +1,73 @@
+{% extends "base/researcher_base.html" %}
+{% block title %}Dashboard - Think Together{% endblock %}
+{% block page_title %}Dashboard Home{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue"><svg aria-hidden="true"><use href="#icon-research"></use></svg></div>
+    <div class="stat-info">
+      <div class="number">{{ total_posts }}</div>
+      <div class="label">Total Posts</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><svg aria-hidden="true"><use href="#icon-check"></use></svg></div>
+    <div class="stat-info">
+      <div class="number">{{ published_posts }}</div>
+      <div class="label">Published</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange"><svg aria-hidden="true"><use href="#icon-eye"></use></svg></div>
+    <div class="stat-info">
+      {% if advanced_analytics %}
+        <div class="number">{{ total_views }}</div>
+        <div class="label">Total Views</div>
+      {% else %}
+        <a class="number" href="{% url 'studentpanel:plans_billing' %}">Pro</a>
+        <div class="label">Unlock view analytics</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red"><svg aria-hidden="true"><use href="#icon-users"></use></svg></div>
+    <div class="stat-info">
+      <div class="number">{{ pending_collabs }}</div>
+      <div class="label">Pending Collabs</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h4><svg class="inline-icon" aria-hidden="true"><use href="#icon-research"></use></svg>Recent Research Posts</h4>
+    <a href="{% url 'researchpanel:create_research' %}" class="btn btn-primary btn-sm">+ New Post</a>
+  </div>
+  <div class="card-body" style="padding:0;">
+    {% if recent_posts %}
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Title</th><th>Field</th><th>Status</th>{% if advanced_analytics %}<th>Views</th>{% endif %}<th>Date</th></tr></thead>
+        <tbody>
+          {% for p in recent_posts %}
+          <tr>
+            <td><strong>{{ p.title }}</strong></td>
+            <td>{{ p.field }}</td>
+            <td><span class="badge badge-{% if p.status == 'published' %}success{% elif p.status == 'draft' %}warning{% else %}secondary{% endif %}">{{ p.get_status_display }}</span></td>
+            {% if advanced_analytics %}<td>{{ p.views_count }}</td>{% endif %}
+            <td>{{ p.created_at|date:"M d, Y" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <svg class="icon" aria-hidden="true"><use href="#icon-research"></use></svg>
+      <p>No research posts yet. <a href="{% url 'researchpanel:create_research' %}">Post your first research!</a></p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Think Together</title>
+  {% include "base/theme_bootstrap.html" %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+{% include "base/icons.html" %}
+<div class="auth-theme-control">{% include "base/theme_toggle.html" %}</div>
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <a class="brand" href="{% url 'home' %}">THINK TOGETHER</a>
+    <h2>Welcome Back</h2>
+    <p class="subtitle">Sign in to continue</p>
+
+    {% include "base/flash_messages.html" %}
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Email</label>
+        {{ form.username }}
+        {% if form.username.errors %}<small style="color:var(--danger);">{{ form.username.errors|join:", " }}</small>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="password-input-wrap">
+          {{ form.password }}
+          <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" aria-controls="id_password">
+            <svg aria-hidden="true"><use class="password-eye-icon" href="#icon-eye"></use></svg>
+          </button>
+        </div>
+        {% if form.password.errors %}<small style="color:var(--danger);">{{ form.password.errors|join:", " }}</small>{% endif %}
+      </div>
+      <div class="auth-link" style="text-align:right; margin:0 0 12px;">
+        <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+      </div>
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">{{ form.non_field_errors|join:", " }}</div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Login</button>
+    </form>
+
+    <div class="auth-link">Don't have an account? <a href="{% url 'accounts:signup' %}">Sign Up</a></div>
+  </div>
+</div>
+<script>
+  const passwordToggle = document.querySelector('.password-toggle');
+  const passwordInput = document.getElementById('id_password');
+  passwordToggle?.addEventListener('click', () => {
+    const showPassword = passwordInput.type === 'password';
+    passwordInput.type = showPassword ? 'text' : 'password';
+    passwordToggle.setAttribute('aria-pressed', String(showPassword));
+    passwordToggle.setAttribute('aria-label', showPassword ? 'Hide password' : 'Show password');
+    passwordToggle.querySelector('.password-eye-icon').setAttribute('href', showPassword ? '#icon-eye-off' : '#icon-eye');
+    passwordInput.focus();
+  });
+</script>
+{% include "base/mobile_nav_script.html" %}
+</body>
+</html>

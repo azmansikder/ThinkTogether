@@ -1,0 +1,75 @@
+{% extends "base/researcher_base.html" %}
+{% block body_class %}messages-page{% endblock %}
+{% block title %}Messages - Think Together{% endblock %}
+{% block page_title %}Messages{% endblock %}
+
+{% block content %}
+<div class="messages-layout{% if selected_user %} has-conversation{% endif %}">
+  <aside class="contacts-list">
+    <div class="contacts-header">
+      <h2>Chats</h2>
+      <form method="GET" class="contact-search">
+        <label class="visually-hidden" for="contactSearch">Search students</label>
+        <input id="contactSearch" type="search" name="q" value="{{ query }}" placeholder="Search by student name" autocomplete="off">
+        {% if selected_user %}<input type="hidden" name="user" value="{{ selected_user.pk }}">{% endif %}
+        <button type="submit" aria-label="Search contacts" title="Search contacts"><svg class="contact-search-icon" aria-hidden="true"><use href="#icon-search"></use></svg></button>
+      </form>
+    </div>
+    <div class="contact-items">
+      {% for student in students %}
+      <a href="?user={{ student.pk }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}" class="contact-item {% if selected_user.pk == student.pk %}active{% endif %}">
+        <span class="avatar contact-avatar">{{ student.get_full_name|default:"Student"|first|upper }}</span>
+        <span class="contact-copy">
+          <span class="contact-name {% if student.has_unread %}unread{% endif %}">{{ student.get_full_name|default:"Student" }}</span>
+          <span class="contact-preview {% if student.has_unread %}unread{% endif %}">{% if student.last_message %}{{ student.last_message|truncatechars:42 }}{% else %}Start a conversation{% endif %}</span>
+        </span>
+        {% if student.has_unread %}<span class="unread-dot" aria-label="Unread messages"></span>{% endif %}
+      </a>
+      {% empty %}
+      <p class="contacts-empty">{% if query %}No students match that search.{% else %}No conversations yet. Search for a student to start a chat.{% endif %}</p>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <section class="chat-area" aria-label="Conversation">
+    {% if selected_user %}
+    <header class="chat-header">
+      <a class="mobile-chat-back" href="?{% if query %}q={{ query|urlencode }}{% endif %}" aria-label="Back to chats">← Chats</a>
+      <span class="avatar contact-avatar">{{ selected_user.get_full_name|default:"Student"|first|upper }}</span>
+      <div>
+        <h2>{{ selected_user.get_full_name|default:"Student" }}</h2>
+        <p>Student</p>
+      </div>
+    </header>
+    <div class="chat-messages" id="chatMessages" aria-live="polite">
+      {% for msg in conversation %}
+      <div class="message-bubble {% if msg.sender == request.user %}sent{% else %}received{% endif %}">
+        <span>{{ msg.content|linebreaksbr }}</span>
+        <time class="message-time" datetime="{{ msg.created_at|date:'c' }}">{{ msg.created_at|date:"M j, H:i" }}</time>
+      </div>
+      {% empty %}
+      <div class="chat-empty">Start the conversation with {{ selected_user.first_name|default:selected_user.email }}.</div>
+      {% endfor %}
+    </div>
+    <form method="POST" action="?user={{ selected_user.pk }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}" class="chat-input">
+      {% csrf_token %}
+      <input type="hidden" name="user_id" value="{{ selected_user.pk }}">
+      <label class="visually-hidden" for="id_content">Message</label>
+      {{ form.content }}
+      <button type="submit" class="btn btn-primary" aria-label="Send message" title="Send message">Send</button>
+      {% if form.content.errors %}<small class="field-error">{{ form.content.errors|join:", " }}</small>{% endif %}
+    </form>
+    {% else %}
+    <div class="chat-welcome">
+      <span class="chat-welcome-icon"><svg aria-hidden="true"><use href="#icon-message"></use></svg></span>
+      <h2>Your messages</h2>
+      <p>Choose a student to open a conversation.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+<script>
+  const chatMessages = document.getElementById('chatMessages');
+  if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
+</script>
+{% endblock %}

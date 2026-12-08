@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Think Together</title>
+  {% include "base/theme_bootstrap.html" %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+{% include "base/icons.html" %}
+<div class="layout">
+  <aside class="sidebar" id="profileSidebar">
+    <div class="sidebar-brand">
+      <h2>Think Together</h2>
+      <span>{{ request.user.get_role_display }}</span>
+    </div>
+    <nav class="sidebar-nav">
+      {% if request.user.role == 'researcher' %}
+        <a href="{% url 'researchpanel:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-home"></use></svg> Dashboard</a>
+        <a href="{% url 'researchpanel:my_research' %}" {% if request.resolver_match.url_name == 'my_research' or request.resolver_match.url_name == 'edit_research' or request.resolver_match.url_name == 'delete_research' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-research"></use></svg> My Research</a>
+        <a href="{% url 'researchpanel:create_research' %}"><svg class="nav-icon" aria-hidden="true"><use href="#icon-plus"></use></svg> Post Research</a>
+        <a href="{% url 'researchpanel:search_research' %}" {% if request.resolver_match.url_name == 'search_research' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-search"></use></svg> Browse Research</a>
+        <a href="{% url 'researchpanel:collaborations' %}" {% if request.resolver_match.url_name == 'collaborations' or request.resolver_match.url_name == 'update_collab' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-users"></use></svg> Collaborations</a>
+        <a href="{% url 'researchpanel:messages' %}" {% if request.resolver_match.url_name == 'messages' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-message"></use></svg> Messages</a>
+        <a href="{% url 'accounts:notifications' %}" {% if request.resolver_match.url_name == 'notifications' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-bell"></use></svg> Notifications</a>
+      {% else %}
+        <a href="{% url 'studentpanel:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-home"></use></svg> Dashboard</a>
+        <a href="{% url 'studentpanel:my_projects' %}" {% if request.resolver_match.url_name == 'my_projects' or request.resolver_match.url_name == 'edit_project' or request.resolver_match.url_name == 'delete_project' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-folder"></use></svg> My Projects</a>
+        <a href="{% url 'studentpanel:create_project' %}" {% if request.resolver_match.url_name == 'create_project' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-plus"></use></svg> Create Project</a>
+        <a href="{% url 'studentpanel:my_collaborations' %}" {% if request.resolver_match.url_name == 'my_collaborations' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-users"></use></svg> Collaborations</a>
+        <a href="{% url 'studentpanel:browse_researchers' %}" {% if request.resolver_match.url_name == 'browse_researchers' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-research"></use></svg> Find Researchers</a>
+        <a href="{% url 'studentpanel:search_research' %}" {% if request.resolver_match.url_name == 'search_research' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-search"></use></svg> Search Research</a>
+        <a href="{% url 'studentpanel:saved_research' %}" {% if request.resolver_match.url_name == 'saved_research' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg> Saved Research</a>
+        <a href="{% url 'studentpanel:messages' %}" {% if request.resolver_match.url_name == 'messages' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-message"></use></svg> Messages</a>
+        <a href="{% url 'accounts:notifications' %}" {% if request.resolver_match.url_name == 'notifications' %}class="active"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="#icon-bell"></use></svg> Notifications</a>
+      {% endif %}
+      <a href="{% url 'accounts:profile' %}" class="active"><svg class="nav-icon" aria-hidden="true"><use href="#icon-user"></use></svg> Profile</a>
+    </nav>
+    <div class="sidebar-footer">
+      <form method="POST" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit"><svg class="nav-icon" aria-hidden="true"><use href="#icon-logout"></use></svg> Logout</button></form>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button type="button" class="sidebar-toggle" aria-label="Collapse navigation" title="Collapse navigation" aria-controls="profileSidebar" aria-expanded="true"><svg class="nav-icon" aria-hidden="true"><use href="#icon-sidebar-collapse"></use></svg></button>
+      <h3>My Profile</h3>
+      <div class="topbar-user">
+        <div class="avatar">{{ request.user.first_name|first|upper }}</div>
+        <span>{{ request.user.get_full_name|default:request.user.email }}</span>
+        <span class="badge badge-{% if request.user.role == 'researcher' %}info{% else %}success{% endif %}">{{ request.user.get_role_display }}</span>
+        {% include "base/theme_toggle.html" %}
+        {% include "base/notification_bell.html" %}
+      </div>
+    </div>
+    <div class="page-content">
+      {% include "base/flash_messages.html" %}
+
+      <div class="card">
+        <div class="profile-header">
+          <div class="profile-avatar">
+            {% if request.user.profile_picture %}
+              <img src="{{ request.user.profile_picture.url }}" alt="Profile">
+            {% else %}
+              {{ request.user.first_name|first|upper }}
+            {% endif %}
+          </div>
+          <div>
+            <h3>{{ request.user.get_full_name|default:request.user.email }}</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">{{ request.user.email }}</p>
+            <span class="badge badge-{% if request.user.role == 'researcher' %}info{% else %}success{% endif %}">
+              {{ request.user.get_role_display }}
+            </span>
+          </div>
+        </div>
+        <div class="card-body">
+          <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}<small class="field-error">{{ form.first_name.errors|join:", " }}</small>{% endif %}
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}<small class="field-error">{{ form.last_name.errors|join:", " }}</small>{% endif %}
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Bio</label>
+              {{ form.bio }}
+              {% if form.bio.errors %}<small class="field-error">{{ form.bio.errors|join:", " }}</small>{% endif %}
+            </div>
+            <div class="form-group">
+              <label>Profile Picture</label>
+              {{ form.profile_picture }}
+              {% if form.profile_picture.errors %}<small class="field-error">{{ form.profile_picture.errors|join:", " }}</small>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary">Update Profile</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% include "base/mobile_nav_script.html" %}
+</body>
+</html>

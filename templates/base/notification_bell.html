@@ -1,0 +1,68 @@
+<div class="notification-menu" data-notification-menu>
+  <button type="button" class="notification-toggle" aria-label="Notifications" aria-expanded="false" aria-controls="notificationDropdown">
+    <svg class="notification-bell-icon" aria-hidden="true"><use href="#icon-bell"></use></svg>
+    {% if unread_notifications_count %}<span class="notification-count" data-unread-count>{{ unread_notifications_count }}</span>{% else %}<span class="notification-count" data-unread-count hidden></span>{% endif %}
+  </button>
+  <div class="notification-dropdown" id="notificationDropdown" hidden>
+    <div class="notification-dropdown-header">
+      <strong>Notifications</strong>
+      {% if unread_notifications_count %}
+      <form method="POST" action="{% url 'accounts:mark_all_notifications_read' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="mark-all-button">Mark all as read</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="notification-dropdown-list">
+      {% for notification in recent_notifications %}
+      <form method="POST" action="{% url 'accounts:open_notification' notification.pk %}" class="notification-entry-form">
+        {% csrf_token %}
+        <button type="submit" class="notification-entry {% if not notification.is_read %}unread{% endif %}">
+          <span class="notification-avatar">{% if notification.sender %}{{ notification.sender.first_name|default:notification.sender.email|first|upper }}{% else %}T{% endif %}</span>
+          <span class="notification-entry-copy">
+            <strong>{{ notification.title }}</strong>
+            <span>{{ notification.message|truncatechars:76 }}</span>
+            <time>{{ notification.created_at|timesince }} ago</time>
+          </span>
+        </button>
+      </form>
+      {% empty %}
+      <p class="notification-empty">You're all caught up.</p>
+      {% endfor %}
+    </div>
+    <a class="notification-view-all" href="{% url 'accounts:notifications' %}">View all notifications</a>
+  </div>
+</div>
+<script>
+  (() => {
+    const menu = document.querySelector('[data-notification-menu]');
+    if (!menu) return;
+    const toggle = menu.querySelector('.notification-toggle');
+    const dropdown = menu.querySelector('.notification-dropdown');
+    const badge = menu.querySelector('[data-unread-count]');
+    toggle.addEventListener('click', () => {
+      const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!isOpen));
+      dropdown.hidden = isOpen;
+    });
+    document.addEventListener('click', event => {
+      if (!menu.contains(event.target)) {
+        toggle.setAttribute('aria-expanded', 'false');
+        dropdown.hidden = true;
+      }
+    });
+    const updateCount = async () => {
+      try {
+        const response = await fetch('{% url "accounts:unread_notification_count" %}', {credentials: 'same-origin'});
+        if (!response.ok) return;
+        const data = await response.json();
+        badge.textContent = data.unread_count;
+        badge.hidden = data.unread_count === 0;
+      } catch (error) {
+        return;
+      }
+    };
+    window.setInterval(updateCount, 20000);
+  })();
+</script>

@@ -1,0 +1,52 @@
+{% extends "base/researcher_base.html" %}
+{% block title %}My Research - Think Together{% endblock %}
+{% block page_title %}My Research{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2><svg class="inline-icon" aria-hidden="true"><use href="#icon-research"></use></svg>My Research Posts</h2>
+  <a href="{% url 'researchpanel:create_research' %}" class="btn btn-primary">+ New Post</a>
+</div>
+
+<div class="card">
+  {% if posts %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Title</th><th>Field</th><th>Status</th><th>Views</th><th>Updated</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for p in posts %}
+        <tr>
+          <td>
+            <strong>{{ p.title }}</strong><br>
+            <small style="color:var(--text-muted);">{{ p.abstract|truncatewords:8 }}</small>
+          </td>
+          <td>{{ p.field }}</td>
+          <td>
+            <span class="badge badge-{% if p.status == 'published' %}success{% elif p.status == 'draft' %}warning{% else %}secondary{% endif %}">
+              {{ p.get_status_display }}
+            </span>
+          </td>
+          <td>{{ p.views_count }}</td>
+          <td>{{ p.updated_at|date:"M d, Y" }}</td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            {% if p.status == 'published' %}
+            <a href="{% url 'public_research_detail' p.pk %}" class="btn btn-sm btn-info">View</a>
+            {% endif %}
+            <a href="{% url 'researchpanel:edit_research' p.pk %}" class="btn btn-sm btn-warning">Edit</a>
+            <a href="{% url 'researchpanel:delete_research' p.pk %}" class="btn btn-sm btn-danger">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <svg class="icon" aria-hidden="true"><use href="#icon-research"></use></svg>
+    <p>No research posted yet. <a href="{% url 'researchpanel:create_research' %}">Create your first post!</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

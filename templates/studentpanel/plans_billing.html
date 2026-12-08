@@ -1,0 +1,175 @@
+{% extends base_template %}
+{% load static %}
+{% block title %}Plans &amp; Billing - Think Together{% endblock %}
+{% block body_class %}plans-standalone{% endblock %}
+{% block page_title %}Plans &amp; Billing{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/plans_billing.css' %}?v=7">{% endblock %}
+
+{% block content %}
+<div class="plans-page">
+  <a class="plans-back" href="{% if request.user.role == 'researcher' %}{% url 'researchpanel:dashboard' %}{% else %}{% url 'studentpanel:dashboard' %}{% endif %}">
+    <svg aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+    Back to {% if request.user.role == 'researcher' %}researcher{% else %}student{% endif %} dashboard
+  </a>
+
+  <section class="plans-hero">
+    <div class="plans-hero-copy">
+      <span class="plans-eyebrow"><svg aria-hidden="true"><use href="#icon-research"></use></svg> Plans for every research journey</span>
+      <h1>Make room for your next big idea.</h1>
+      <p>Start for free, grow your research with Pro, or bring your whole university together.</p>
+    </div>
+    <div class="current-plan">
+      <span class="plan-icon"><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></span>
+      <span>
+        <small>Your current plan</small>
+        <strong>{{ subscription.plan.name }}</strong>
+        {% if subscription.current_period_end %}<small>Access through {{ subscription.current_period_end|date:"M j, Y" }}</small>{% endif %}
+      </span>
+      <span class="current-status">{% if subscription.cancel_at_period_end %}Renewal off{% else %}Active{% endif %}</span>
+    </div>
+  </section>
+
+  <section class="plans-section" aria-labelledby="choose-plan-title">
+    <div class="plans-section-heading">
+      <h2 id="choose-plan-title">Choose a plan</h2>
+      <p>Straightforward pricing, billed in Bangladeshi taka.</p>
+    </div>
+
+    <div class="plans-grid">
+      {% for plan in plans %}
+      <article class="plan-card {% if plan.slug == 'pro' %}plan-card-featured{% endif %}">
+        <div class="plan-card-top">
+          <span class="plan-icon">
+            <svg aria-hidden="true"><use href="{% if plan.slug == 'institutional' %}#icon-users{% elif plan.slug == 'pro' %}#icon-research{% else %}#icon-bookmark{% endif %}"></use></svg>
+          </span>
+          {% if subscription.plan_id == plan.id %}
+            <span class="plan-tag">Current plan</span>
+          {% elif plan.slug == 'pro' %}
+            <span class="plan-tag plan-tag-featured">Most popular</span>
+          {% elif plan.is_contact_sales %}
+            <span class="plan-tag plan-tag-outline">For campuses</span>
+          {% endif %}
+        </div>
+        <h3>{{ plan.name }}</h3>
+        <p class="plan-description">{{ plan.description }}</p>
+        <p class="plan-price">
+          {% if plan.is_contact_sales %}
+            <strong>Custom</strong><span>/ tailored quote</span>
+          {% else %}
+            <strong>৳{{ plan.price_bdt|floatformat:0 }}</strong>
+            <span>{% if plan.billing_interval == 'monthly' %}/ month{% else %}/ forever{% endif %}</span>
+          {% endif %}
+        </p>
+        <ul class="plan-features">
+          {% for feature in plan.features %}
+          <li><svg aria-hidden="true"><use href="#icon-check"></use></svg>{{ feature }}</li>
+          {% endfor %}
+        </ul>
+        {% if subscription.plan_id == plan.id %}
+          {% if subscription.cancel_at_period_end %}
+          <form class="plan-action" method="post" action="{% url 'studentpanel:plans_billing' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="resume-renewal">
+            <button class="plan-button plan-button-secondary" type="submit">Keep Pro active <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="plan-demo-note">Your Pro access ends {{ subscription.current_period_end|date:"M j, Y" }}.</p>
+          {% else %}
+          <p class="plan-current-note">You are currently on the {{ plan.name }} plan</p>
+          {% endif %}
+        {% elif plan.is_contact_sales %}
+          <a class="plan-button plan-button-secondary plan-action" href="#institution-inquiry">Request a campus quote <span aria-hidden="true">→</span></a>
+        {% elif plan.slug == 'free' %}
+          {% if subscription.plan.billing_interval == 'monthly' and not subscription.cancel_at_period_end %}
+          <form class="plan-action" method="post" action="{% url 'studentpanel:plans_billing' %}">
+            {% csrf_token %}
+            <button class="plan-button plan-button-secondary" type="submit" name="action" value="cancel-renewal">Cancel Pro renewal <span aria-hidden="true">→</span></button>
+          </form>
+          {% else %}
+          <p class="plan-current-note">Free plan is available to every account.</p>
+          {% endif %}
+        {% else %}
+          <a class="plan-button plan-action" href="{% url 'studentpanel:billing_checkout' plan.slug %}">Upgrade to Pro <span aria-hidden="true">→</span></a>
+          <p class="plan-demo-note">Secure SSLCommerz checkout · renew manually each month</p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="plans-details">
+    <article class="storage-card">
+      <div class="plans-detail-heading">
+        <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+        <h2>{{ subscription.plan.name }} storage</h2>
+      </div>
+      <p>Storage used by your profile picture and research attachments.</p>
+      {% if storage_unlimited %}
+      <span class="storage-percent">Unlimited storage</span>
+      {% else %}
+      <span class="storage-percent">{{ storage_percent|floatformat:0 }}% used</span>
+      <div class="storage-progress" role="progressbar" aria-label="Plan storage used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ storage_percent|floatformat:0 }}">
+        <span style="width: {{ storage_percent }}%;"></span>
+      </div>
+      <div class="storage-labels"><span>{{ storage_used_mb|floatformat:1 }} MB used</span><span>{{ storage_limit_mb|floatformat:0 }} MB total</span></div>
+      {% endif %}
+    </article>
+    <aside class="plans-help">
+      <span class="help-icon" aria-hidden="true">?</span>
+      <div>
+        <h2>Need a hand choosing?</h2>
+        <p>Keep using ThinkTogether on Free, or ask us about a plan for your campus.</p>
+        <a href="#institution-inquiry">Ask about institutional access <span aria-hidden="true">→</span></a>
+      </div>
+    </aside>
+  </section>
+
+  <section class="institution-inquiry" id="institution-inquiry">
+    <div>
+      <span class="plans-eyebrow">For universities and research groups</span>
+      <h2>Build a shared research community.</h2>
+      <p>Tell us about your institution. Our team will follow up with a tailored quote.</p>
+    </div>
+    <form method="post" action="{% url 'studentpanel:plans_billing' %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="institutional-inquiry">
+      {% for field in institution_form %}
+      <div class="inquiry-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<small class="form-error">{{ field.errors|join:", " }}</small>{% endif %}
+      </div>
+      {% endfor %}
+      <button class="plan-button" type="submit">Request a campus quote <span aria-hidden="true">→</span></button>
+    </form>
+  </section>
+
+  <section class="billing-history" aria-labelledby="billing-history-title">
+    <div class="plans-section-heading">
+      <h2 id="billing-history-title">Payment history</h2>
+      <p>Your SSLCommerz checkout attempts and transaction status.</p>
+    </div>
+    {% if transactions %}
+    <div class="billing-history-table-wrap">
+      <table class="billing-history-table">
+        <thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Reference</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for payment in transactions %}
+          <tr>
+            <td>{{ payment.created_at|date:"M j, Y" }}</td>
+            <td>{{ payment.plan.name }}</td>
+            <td>৳{{ payment.amount_bdt|floatformat:2 }}</td>
+            <td>{{ payment.merchant_transaction_id }}</td>
+            <td>{{ payment.get_status_display }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="billing-empty-state">Your payment history will appear here after your first checkout.</p>
+    {% endif %}
+  </section>
+
+  <p class="plans-footnote">Your card details are handled by SSLCommerz and are never stored by ThinkTogether. Pro renewals are manual; no automatic charges are made. All prices are shown in BDT.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base/researcher_base.html" %}
+{% block title %}{% if edit %}Edit{% else %}Post{% endif %} Research - Think Together{% endblock %}
+{% block page_title %}{% if edit %}Edit Research{% else %}Post Research{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2><svg class="inline-icon" aria-hidden="true"><use href="{% if edit %}#icon-edit{% else %}#icon-plus{% endif %}"></use></svg>{% if edit %}Edit Research Post{% else %}New Research Post{% endif %}</h2>
+  <a href="{% url 'researchpanel:my_research' %}" class="btn btn-secondary"><svg class="inline-icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>Back</a>
+</div>
+
+<div class="form-card" style="max-width:800px;">
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="{{ form.title.id_for_label }}">Title</label>
+      {{ form.title }}
+      {% if form.title.errors %}<small style="color:var(--danger);">{{ form.title.errors|join:", " }}</small>{% endif %}
+    </div>
+    <div class="form-group">
+      <label for="{{ form.abstract.id_for_label }}">Abstract</label>
+      {{ form.abstract }}
+      {% if form.abstract.errors %}<small class="field-error">{{ form.abstract.errors|join:", " }}</small>{% endif %}
+    </div>
+    <div class="form-group">
+      <label for="{{ form.content.id_for_label }}">Full Content</label>
+      {{ form.content }}
+      {% if form.content.errors %}<small class="field-error">{{ form.content.errors|join:", " }}</small>{% endif %}
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.field.id_for_label }}">Field / Domain</label>
+        {{ form.field }}
+        {% if form.field.errors %}<small class="field-error">{{ form.field.errors|join:", " }}</small>{% endif %}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.status.id_for_label }}">Status</label>
+        {{ form.status }}
+        {% if form.status.errors %}<small class="field-error">{{ form.status.errors|join:", " }}</small>{% endif %}
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Tags <small style="color:var(--text-muted);">(comma-separated)</small></label>
+      {{ form.tags }}
+      {% if form.tags.errors %}<small class="field-error">{{ form.tags.errors|join:", " }}</small>{% endif %}
+    </div>
+    <div class="form-group">
+      <label>Attachment <small style="color:var(--text-muted);">(PDF, DOC, etc.)</small></label>
+      {{ form.attachment }}
+      {% if form.attachment.errors %}<small class="field-error">{{ form.attachment.errors|join:", " }}</small>{% endif %}
+    </div>
+    <button type="submit" class="btn btn-primary">{% if edit %}Update Post{% else %}Publish Post{% endif %}</button>
+  </form>
+</div>
+{% endblock %}
